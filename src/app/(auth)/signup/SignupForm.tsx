@@ -5,7 +5,7 @@
  * Client Component — owns the useActionState hook for the sign-up flow.
  */
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import Link from 'next/link';
 import { signUpAction, type ActionResult } from '../actions';
 import { AuthFormField } from '../_components/AuthFormField';
@@ -40,9 +40,19 @@ function Spinner() {
 
 export function SignupForm() {
   const [state, action, isPending] = useActionState(signUpAction, INITIAL);
+  const [termsChecked, setTermsChecked] = useState(false);
+  const [aiConsentChecked, setAiConsentChecked] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!termsChecked || !aiConsentChecked) {
+      e.preventDefault();
+      setShowErrors(true);
+    }
+  };
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-5">
+    <form action={action} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       {/* Root-level error */}
       {state.errors.root && state.errors.root.length > 0 && (
         <p
@@ -102,6 +112,54 @@ export function SignupForm() {
         required
         errors={state.errors.confirmPassword}
       />
+
+      {/* Required Legal Checkbox 1 */}
+      <div className="flex flex-col gap-1.5 mt-2">
+        <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={termsChecked}
+            onChange={(e) => setTermsChecked(e.target.checked)}
+            className="w-4 h-4 mt-0.5 rounded-[4px] border-slate-200 text-indigo-500 focus:ring-indigo-500 shrink-0"
+            aria-required="true"
+          />
+          <span>
+            I agree to the{' '}
+            <Link href="/terms" target="_blank" className="text-indigo-600 dark:text-indigo-450 hover:underline">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy" target="_blank" className="text-indigo-600 dark:text-indigo-450 hover:underline">
+              Privacy Policy
+            </Link>
+          </span>
+        </label>
+        {showErrors && !termsChecked && (
+          <p className="text-xs text-red-600 font-medium">Please accept to continue</p>
+        )}
+      </div>
+
+      {/* Required Legal Checkbox 2 */}
+      <div className="flex flex-col gap-1.5">
+        <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={aiConsentChecked}
+            onChange={(e) => setAiConsentChecked(e.target.checked)}
+            className="w-4 h-4 mt-0.5 rounded-[4px] border-slate-200 text-indigo-500 focus:ring-indigo-500 shrink-0"
+            aria-required="true"
+          />
+          <span>
+            I understand my journal and task data may be sent to Google Gemini API for{' '}
+            <Link href="/ai-disclosure" target="_blank" className="text-indigo-650 dark:text-indigo-450 hover:underline">
+              AI features
+            </Link>
+          </span>
+        </label>
+        {showErrors && !aiConsentChecked && (
+          <p className="text-xs text-red-600 font-medium">Please accept to continue</p>
+        )}
+      </div>
 
       <button
         type="submit"

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useTransition, useEffect } from 'react';
+import Link from 'next/link';
 import { updateProfileAction } from '@/app/(app)/actions';
 import { cn } from '@/lib/utils';
 import { Sparkles, Moon, Sun, Check, AlertCircle } from 'lucide-react';
@@ -173,6 +174,27 @@ export default function SettingsForm({ initialName, email, aiCallsToday }: Setti
           <p className="text-[11px] text-slate-400 mt-1 font-medium leading-normal">
             Refreshes automatically at midnight in your local timezone. Caps are in place to ensure fair usage of the Gemini service.
           </p>
+        </div>
+      </section>
+
+      {/* Data & Privacy Section */}
+      <section className="border border-slate-200 p-5 rounded-[6px] bg-white space-y-4">
+        <h2 className="text-[13px] font-medium text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-2">
+          Data & Privacy
+        </h2>
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[13px] font-medium text-slate-900">Manage Your Data</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Export your records or permanently delete your account.</p>
+          </div>
+
+          <Link
+            href="/settings/data"
+            className="inline-flex items-center justify-center h-8 px-3 border border-slate-200 hover:bg-slate-50 text-[12px] font-medium text-slate-700 rounded-[6px] transition-colors focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+          >
+            Manage Data
+          </Link>
         </div>
       </section>
     </div>

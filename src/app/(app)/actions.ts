@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { requireAuth, checkAIRateLimit } from '@/lib/security';
 import {
   completeTask,
@@ -11,6 +12,7 @@ import {
   saveJournalInsight,
   getJournalEntry,
   incrementAICallCount,
+  logAction,
 } from '@/lib/supabase/queries';
 import { createTaskSchema, createHabitSchema } from '@/lib/validations';
 
@@ -170,5 +172,44 @@ export async function updateProfileAction(name: string) {
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to update profile.' };
+  }
+}
+
+/**
+ * Permanently deletes the authenticated user's account and all associated data.
+ * Purges the auth schema record via the admin service role client, cascading across tables.
+ */
+export async function deleteAccountAction() {
+  let success = false;
+  let errorMsg = '';
+  
+  try {
+    const { userId } = await requireAuth();
+    
+    // Log deletion attempt
+    await logAction(userId, 'ACCOUNT_DELETION_ATTEMPTED', 'profile');
+
+    const { createServiceClient, createServerClient } = await import('@/lib/supabase/server');
+    
+    // Admin client is required to purge rows from auth.users directly
+    const adminClient = createServiceClient();
+    const { error } = await adminClient.auth.admin.deleteUser(userId);
+
+    if (error) throw error;
+
+    // Clear user cookies
+    const supabase = await createServerClient();
+    await supabase.auth.signOut();
+    
+    success = true;
+  } catch (err: any) {
+    errorMsg = err?.message || 'Failed to delete account.';
+  }
+
+  // Redirect is handled outside try/catch to satisfy Next.js control flow exceptions
+  if (success) {
+    redirect('/goodbye');
+  } else {
+    return { success: false, error: errorMsg };
   }
 }

@@ -107,8 +107,17 @@ export default function AppShell({ userEmail, initialAiCallsToday, children }: A
         {/* Main Content Area */}
         <main className={cn("flex-1 flex flex-col min-w-0 sm:ml-[240px] transition-all duration-200", isAiOpen && "sm:mr-[320px]")}>
           <div className="flex-1 p-6 sm:p-8 pb-24 sm:pb-8 flex relative">
-            <div className="flex-1 min-w-0">
-              {children}
+            <div className="flex-1 min-w-0 flex flex-col justify-between">
+              <div className="flex-1">
+                {children}
+              </div>
+              <footer className="mt-12 pt-6 border-t border-slate-100 flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-slate-400 font-medium select-none">
+                <Link href="/terms" className="hover:text-indigo-500 transition-colors">Terms of Service</Link>
+                <Link href="/privacy" className="hover:text-indigo-500 transition-colors">Privacy Policy</Link>
+                <Link href="/ai-disclosure" className="hover:text-indigo-500 transition-colors">AI Disclosure</Link>
+                <Link href="/settings/data" className="hover:text-indigo-500 transition-colors">Your Data Controls</Link>
+                <span className="sm:ml-auto text-slate-300">© {new Date().getFullYear()} Prodify</span>
+              </footer>
             </div>
 
             {/* AI Toggle Tab (Desktop Float) */}
