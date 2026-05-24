@@ -15,6 +15,7 @@ import {
   Sparkles,
   LogOut,
   ChevronRight,
+  BarChart3,
 } from 'lucide-react';
 
 interface AppShellProps {
@@ -32,6 +33,7 @@ export default function AppShell({ userEmail, initialAiCallsToday, children }: A
     { name: 'Tasks', href: '/tasks', icon: CheckSquare },
     { name: 'Habits', href: '/habits', icon: Flame },
     { name: 'Journal', href: '/journal', icon: BookOpen },
+    { name: 'Analytics', href: '/analytics', icon: BarChart3 },
     { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
