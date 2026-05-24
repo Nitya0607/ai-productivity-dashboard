@@ -6,6 +6,7 @@ import { getTasks } from '@/lib/supabase/queries';
 import { cn } from '@/lib/utils';
 import TaskRow from '@/components/tasks/TaskRow';
 import AddTaskBlock from '@/components/tasks/AddTaskBlock';
+import FocusCoach from '@/components/ai/FocusCoach';
 
 interface PageProps {
   searchParams: Promise<{ filter?: string }>;
@@ -63,6 +64,9 @@ export default async function TasksPage({ searchParams }: PageProps) {
         {/* Dynamic task addition form block */}
         <AddTaskBlock />
       </div>
+
+      {/* Focus Coach Widget */}
+      <FocusCoach />
 
       {/* Tabs list with Indigo underline */}
       <div className="flex items-center space-x-6 border-b border-slate-200 h-9">

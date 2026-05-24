@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import type { JournalEntry } from '@/types';
 import { countWords } from '@/lib/utils';
-import { saveJournalAction, generateJournalInsightAction } from '@/app/(app)/actions';
+import { saveJournalAction } from '@/app/(app)/actions';
 import { cn } from '@/lib/utils';
 import { Sparkles, Check, AlertCircle } from 'lucide-react';
 
@@ -12,6 +13,7 @@ interface JournalEditorProps {
 }
 
 export default function JournalEditor({ initialEntry }: JournalEditorProps) {
+  const router = useRouter();
   const [content, setContent] = useState(initialEntry?.content || '');
   const [wordCount, setWordCount] = useState(countWords(initialEntry?.content || ''));
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -72,9 +74,26 @@ export default function JournalEditor({ initialEntry }: JournalEditorProps) {
     if (wordCount < 20) return;
     setAiError(null);
     startAiTransition(async () => {
-      const res = await generateJournalInsightAction();
-      if (!res.success) {
-        setAiError(res.error || 'Failed to generate AI reflection.');
+      try {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const res = await fetch('/api/ai/journal-insight', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ entry_date: todayStr }),
+        });
+        const data = await res.json();
+
+        if (res.status === 429) {
+          setAiError('Daily AI limit reached. Resets tomorrow.');
+        } else if (!res.ok || data.error) {
+          setAiError(data.error?.message || 'Failed to generate AI reflection.');
+        } else {
+          router.refresh();
+        }
+      } catch (err) {
+        setAiError('A network error occurred. Please try again.');
       }
     });
   };
@@ -87,7 +106,7 @@ export default function JournalEditor({ initialEntry }: JournalEditorProps) {
           value={content}
           onChange={handleContentChange}
           placeholder="Write anything..."
-          className="w-full min-h-[300px] border-0 outline-none focus:outline-none focus:ring-0 text-[15px] leading-relaxed text-slate-900 placeholder-slate-300 resize-none bg-white p-0"
+          className="w-full min-h-[300px] border-0 outline-none focus:outline-none focus:ring-0 text-[15px] leading-relaxed text-slate-900 placeholder-slate-350 resize-none bg-white p-0"
           aria-label="Journal entry content"
         />
 
@@ -104,7 +123,7 @@ export default function JournalEditor({ initialEntry }: JournalEditorProps) {
               </span>
             )}
             {saveStatus === 'error' && (
-              <span className="text-red-650 flex items-center">
+              <span className="text-red-655 flex items-center">
                 <AlertCircle className="w-3.5 h-3.5 mr-1" />
                 Autosave failed
               </span>
@@ -128,7 +147,7 @@ export default function JournalEditor({ initialEntry }: JournalEditorProps) {
         <button
           onClick={handleGetInsight}
           disabled={wordCount < 20 || isAiPending}
-          className="inline-flex items-center justify-center h-9 px-4 border border-indigo-500 hover:bg-indigo-50 text-indigo-500 text-[13px] font-medium rounded-[6px] transition-colors focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-45 disabled:pointer-events-none cursor-pointer bg-white"
+          className="inline-flex items-center justify-center h-9 px-4 border border-indigo-500 hover:bg-indigo-55 text-indigo-500 text-[13px] font-medium rounded-[6px] transition-colors focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-45 disabled:pointer-events-none cursor-pointer bg-white"
         >
           <Sparkles className="w-3.5 h-3.5 mr-1.5 shrink-0" />
           {isAiPending ? 'Analyzing...' : 'Get AI insight'}
@@ -149,7 +168,7 @@ export default function JournalEditor({ initialEntry }: JournalEditorProps) {
                   "px-2 py-0.5 text-[10px] font-medium rounded-[4px] uppercase tracking-wider",
                   initialEntry.mood === 'positive' && "text-emerald-600 bg-emerald-50",
                   initialEntry.mood === 'neutral' && "text-slate-500 bg-slate-50",
-                  initialEntry.mood === 'negative' && "text-red-650 bg-red-50"
+                  initialEntry.mood === 'negative' && "text-amber-600 bg-amber-50"
                 )}
               >
                 Mood: {initialEntry.mood}

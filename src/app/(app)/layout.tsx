@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { requireAuth } from '@/lib/security';
+import { getAICallCount } from '@/lib/supabase/queries';
 import AppShell from '@/components/layout/AppShell';
 
 /**
@@ -12,14 +13,20 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   let userEmail = '';
+  let aiCallsToday = 0;
   
   try {
-    const { user } = await requireAuth();
+    const { userId, user } = await requireAuth();
     userEmail = user.email ?? '';
+    aiCallsToday = await getAICallCount(userId);
   } catch {
     // Redirect if unauthenticated
     redirect('/login');
   }
 
-  return <AppShell userEmail={userEmail}>{children}</AppShell>;
+  return (
+    <AppShell userEmail={userEmail} initialAiCallsToday={aiCallsToday}>
+      {children}
+    </AppShell>
+  );
 }

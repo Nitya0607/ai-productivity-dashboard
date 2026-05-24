@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { signOutAction } from '@/app/(auth)/actions';
+import AIPanel from '@/components/ai/AIPanel';
 import {
   LayoutDashboard,
   CheckSquare,
@@ -18,10 +19,11 @@ import {
 
 interface AppShellProps {
   userEmail: string;
+  initialAiCallsToday: number;
   children: React.ReactNode;
 }
 
-export default function AppShell({ userEmail, children }: AppShellProps) {
+export default function AppShell({ userEmail, initialAiCallsToday, children }: AppShellProps) {
   const pathname = usePathname();
   const [isAiOpen, setIsAiOpen] = useState(false);
 
@@ -143,11 +145,8 @@ export default function AppShell({ userEmail, children }: AppShellProps) {
                 </button>
               </div>
               
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
-                <div className="p-4 border border-slate-200 rounded-[6px] bg-white text-[13px] text-slate-600 space-y-2">
-                  <p className="font-medium text-slate-800">Your Daily Briefing</p>
-                  <p>Daily briefs and AI mood analysis will appear here as you log tasks, record habits, and write journal entries.</p>
-                </div>
+              <div className="flex-1 overflow-hidden p-6">
+                <AIPanel initialCallsToday={initialAiCallsToday} />
               </div>
             </aside>
           </div>
@@ -164,24 +163,21 @@ export default function AppShell({ userEmail, children }: AppShellProps) {
           />
           {/* Drawer Panel */}
           <aside className="relative w-[280px] h-full bg-white border-l border-slate-200 flex flex-col p-6 z-50 animate-slide-in">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
               <span className="text-[13px] font-medium text-slate-900 flex items-center">
                 <Sparkles className="w-4 h-4 text-indigo-500 mr-2" />
                 AI Assistant
               </span>
               <button
                 onClick={() => setIsAiOpen(false)}
-                className="p-1 rounded-[6px] border border-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                className="p-1 rounded-[6px] border border-slate-200 text-slate-400 hover:text-slate-655 transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
             
-            <div className="flex-1 overflow-y-auto py-4 space-y-4">
-              <div className="p-4 border border-slate-200 rounded-[6px] text-[13px] text-slate-600">
-                <p className="font-medium text-slate-800 mb-1">Your Daily Briefing</p>
-                <p>Use the journal and task features to trigger daily briefs and mood insights.</p>
-              </div>
+            <div className="flex-1 overflow-hidden py-4">
+              <AIPanel initialCallsToday={initialAiCallsToday} />
             </div>
           </aside>
         </div>
