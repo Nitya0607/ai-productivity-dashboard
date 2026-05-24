@@ -1,20 +1,10 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-
-/** Routes that logged-in users should never reach. */
-const AUTH_ROUTES = ['/login', '/signup'];
-
-/** Path prefix that always requires authentication. */
-const PROTECTED_PREFIX = '/dashboard';
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  // Set up the base response to pass down requests and headers
-  let response = NextResponse.next({
+  let supabaseResponse = NextResponse.next({
     request,
-  });
+  })
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,59 +12,56 @@ export async function middleware(request: NextRequest) {
     {
       cookies: {
         getAll() {
-          return request.cookies.getAll();
+          return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          // Write the cookies on to the request so downstream Server
-          // Components see the refreshed values.
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-          // Rebuild the response with the updated request and attach each
-          // Set-Cookie header.
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
-          });
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          )
+          supabaseResponse = NextResponse.next({
+            request,
+          })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          )
         },
       },
-    },
-  );
+    }
+  )
 
-  // Authenticate user securely using getUser()
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser()
 
-  const isAuthenticated = !!user;
-  const isAuthRoute = AUTH_ROUTES.some((r) => pathname.startsWith(r));
-  const isProtectedRoute = pathname.startsWith(PROTECTED_PREFIX);
+  const { pathname } = request.nextUrl
 
-  // Redirect unauthenticated users trying to reach protected routes.
-  if (!isAuthenticated && isProtectedRoute) {
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('redirectTo', pathname);
-    return NextResponse.redirect(loginUrl);
+  const isAuthRoute = pathname.startsWith('/login') || 
+                      pathname.startsWith('/signup')
+  const isPublicRoute = pathname.startsWith('/api/health') ||
+                        pathname.startsWith('/terms') ||
+                        pathname.startsWith('/privacy') ||
+                        pathname.startsWith('/ai-disclosure') ||
+                        pathname.startsWith('/goodbye') ||
+                        pathname.startsWith('/_next') ||
+                        pathname === '/favicon.ico'
+
+  if (!user && !isAuthRoute && !isPublicRoute) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    return NextResponse.redirect(url)
   }
 
-  // Redirect authenticated users away from auth pages.
-  if (isAuthenticated && isAuthRoute) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+  if (user && isAuthRoute) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/dashboard'
+    return NextResponse.redirect(url)
   }
 
-  return response;
+  return supabaseResponse
 }
 
 export const config = {
   matcher: [
-    /*
-     * Run on all paths EXCEPT:
-     * - _next/static  (Webpack/Turbopack bundles)
-     * - _next/image   (Next.js image optimisation)
-     * - favicon.ico   (browser icon request)
-     * - api/health    (uptime-check endpoint — no auth needed)
-     * - public assets (anything with a file extension in /public)
-     */
-    '/((?!_next/static|_next/image|favicon\\.ico|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
-};
+}
