@@ -13,6 +13,15 @@ const cspHeader = `
 `.replace(/\s{2,}/g, ' ').trim();
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'mvjotosysnykmzoogwab.supabase.co',
+      },
+    ],
+  },
   async headers() {
     return [
       {
