@@ -1,20 +1,3 @@
-/**
- * @file proxy.ts  (formerly middleware.ts — renamed in Next.js 16)
- *
- * This proxy runs before every matched request. It is the single source of
- * truth for session state:
- *
- * 1. Refreshes the Supabase session (rotating access/refresh tokens into
- *    Set-Cookie headers on the response) so Server Components always see a
- *    valid session without an extra round-trip.
- * 2. Redirects unauthenticated visitors away from protected routes.
- * 3. Redirects authenticated users away from the /login and /signup pages.
- *
- * Auth is verified with `getUser()` (contacts the Supabase Auth server) rather
- * than `getSession()` (reads local cookies without verification) to prevent
- * forged session cookies from bypassing access control.
- */
-
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
@@ -25,12 +8,10 @@ const AUTH_ROUTES = ['/login', '/signup'];
 /** Path prefix that always requires authentication. */
 const PROTECTED_PREFIX = '/dashboard';
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Build the response object that we will eventually return. We pass the
-  // request cookies via getAll/setAll so that any token-refresh cookies
-  // Supabase writes are included in the outgoing response.
+  // Set up the base response to pass down requests and headers
   let response = NextResponse.next({
     request,
   });
@@ -43,28 +24,24 @@ export async function proxy(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet, headers) {
+        setAll(cookiesToSet) {
           // Write the cookies on to the request so downstream Server
           // Components see the refreshed values.
-          cookiesToSet.forEach(({ name, value, options }) => {
+          cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
           // Rebuild the response with the updated request and attach each
-          // Set-Cookie header plus any cache-control headers Supabase requires.
+          // Set-Cookie header.
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) => {
             response.cookies.set(name, value, options);
-          });
-          Object.entries(headers).forEach(([key, value]) => {
-            response.headers.set(key, value);
           });
         },
       },
     },
   );
 
-  // IMPORTANT: call getUser() (not getSession()) — this validates the token
-  // against the Supabase Auth server and cannot be spoofed via a forged cookie.
+  // Authenticate user securely using getUser()
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -80,7 +57,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Redirect authenticated users away from auth pages (they're already in).
+  // Redirect authenticated users away from auth pages.
   if (isAuthenticated && isAuthRoute) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }

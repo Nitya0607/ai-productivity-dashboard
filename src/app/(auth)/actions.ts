@@ -12,7 +12,7 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { createServerClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 // ---------------------------------------------------------------------------
 // Shared result type
@@ -72,7 +72,7 @@ export async function signInAction(
     return { errors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
 
-  const supabase = await createServerClient();
+  const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -121,7 +121,7 @@ export async function signUpAction(
     return { errors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
 
-  const supabase = await createServerClient();
+  const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -157,7 +157,7 @@ export async function signUpAction(
  * Intended to be called from a form with method="POST".
  */
 export async function signOutAction(): Promise<never> {
-  const supabase = await createServerClient();
+  const supabase = await createServerSupabaseClient();
   await supabase.auth.signOut();
   redirect('/login');
 }

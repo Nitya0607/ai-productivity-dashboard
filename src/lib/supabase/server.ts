@@ -55,12 +55,22 @@ export async function createServerClient() {
         getAll() {
           return cookieStore.getAll();
         },
-        // setAll is not used in Server Components/Actions — the proxy handles
-        // session refresh and writes cookies to the response there.
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            );
+          } catch {
+            // Called from Server Component — safe to ignore
+          }
+        },
       },
     },
   );
 }
+
+// Export createServerSupabaseClient alias to satisfy requirement
+export const createServerSupabaseClient = createServerClient;
 
 // ---------------------------------------------------------------------------
 // Service client (service role key, bypasses RLS)
