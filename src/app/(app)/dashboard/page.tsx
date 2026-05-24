@@ -1,6 +1,7 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { requireAuth } from '@/lib/security';
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
 import {
   getTasks,
   getHabits,
@@ -17,14 +18,37 @@ import HabitRow from '@/components/habits/HabitRow';
  * Fetches all necessary data server-side in parallel.
  */
 export default async function DashboardPage() {
-  let auth;
-  try {
-    auth = await requireAuth();
-  } catch {
+  const cookieStore = await cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            );
+          } catch {
+            // Safe to ignore in Server Components
+          }
+        },
+      },
+    }
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
     redirect('/login');
   }
 
-  const { userId, user } = auth;
+  const userId = user.id;
   
   // Get date in YYYY-MM-DD format
   const todayStr = new Date().toISOString().slice(0, 10);

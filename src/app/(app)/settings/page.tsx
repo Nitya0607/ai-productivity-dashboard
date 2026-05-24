@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   const { data: profile } = await supabase
     .from('profiles')
     .select('display_name')
-    .eq('user_id', userId)
+    .eq('id', userId)
     .maybeSingle();
 
   const displayName = profile?.display_name || user.user_metadata?.display_name || '';

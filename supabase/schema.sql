@@ -6,9 +6,9 @@
 
 -- 1. PROFILES TABLE
 -- Store display details, daily AI call counters, and timezone configs.
+-- The id column is the primary key and maps directly to the auth.users.id.
 CREATE TABLE public.profiles (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     display_name TEXT,
     avatar_url TEXT,
     timezone TEXT DEFAULT 'UTC' NOT NULL,
@@ -110,9 +110,9 @@ ALTER TABLE public.audit_log ENABLE ROW LEVEL SECURITY;
 
 -- Profiles Policies
 CREATE POLICY select_own_profile ON public.profiles
-    FOR SELECT USING (auth.uid() = user_id);
+    FOR SELECT USING (auth.uid() = id);
 CREATE POLICY update_own_profile ON public.profiles
-    FOR UPDATE USING (auth.uid() = user_id);
+    FOR UPDATE USING (auth.uid() = id);
 
 -- Tasks Policies
 CREATE POLICY select_own_tasks ON public.tasks
@@ -199,7 +199,7 @@ RETURNS VOID AS $$
 BEGIN
   UPDATE public.profiles
   SET ai_calls_today = ai_calls_today + 1
-  WHERE user_id = p_user_id;
+  WHERE id = p_user_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
@@ -207,7 +207,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger AS $$
 BEGIN
-  INSERT INTO public.profiles (user_id, display_name, timezone)
+  INSERT INTO public.profiles (id, display_name, timezone)
   VALUES (
     new.id,
     COALESCE(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'name', ''),

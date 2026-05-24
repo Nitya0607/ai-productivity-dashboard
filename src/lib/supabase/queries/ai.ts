@@ -103,7 +103,7 @@ export async function getAICallCount(userId: string): Promise<number> {
   const { data, error } = await supabase
     .from('profiles')
     .select('ai_calls_today')
-    .eq('user_id', userId)
+    .eq('id', userId)
     .maybeSingle();
 
   assertNoError(error);
@@ -135,7 +135,7 @@ export async function incrementAICallCount(userId: string): Promise<void> {
     const { data: profile, error: fetchError } = await supabase
       .from('profiles')
       .select('ai_calls_today')
-      .eq('user_id', userId)
+      .eq('id', userId)
       .maybeSingle();
 
     assertNoError(fetchError, 'Failed to fetch AI call count for increment.');
@@ -145,7 +145,7 @@ export async function incrementAICallCount(userId: string): Promise<void> {
     const { error: updateError } = await supabase
       .from('profiles')
       .update({ ai_calls_today: current + 1 })
-      .eq('user_id', userId);
+      .eq('id', userId);
 
     assertNoError(updateError, 'Failed to increment AI call count.');
   }
@@ -172,7 +172,7 @@ export async function resetAICallCountIfNeeded(
   const { data: profile, error: fetchError } = await supabase
     .from('profiles')
     .select('ai_calls_today, ai_calls_reset_at')
-    .eq('user_id', userId)
+    .eq('id', userId)
     .maybeSingle();
 
   assertNoError(fetchError, 'Failed to fetch AI call reset timestamp.');
@@ -199,7 +199,7 @@ export async function resetAICallCountIfNeeded(
         ai_calls_today: 0,
         ai_calls_reset_at: new Date().toISOString(),
       })
-      .eq('user_id', userId);
+      .eq('id', userId);
 
     assertNoError(resetError, 'Failed to reset AI call count.');
   }

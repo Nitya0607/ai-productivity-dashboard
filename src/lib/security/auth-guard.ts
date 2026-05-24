@@ -15,7 +15,8 @@ import 'server-only';
 
 import type { User } from '@supabase/supabase-js';
 import type { APIError } from '@/types';
-import { createServerClient } from '@/lib/supabase/server';
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
 
 // ---------------------------------------------------------------------------
 // Return type
@@ -52,11 +53,34 @@ export interface AuthContext {
  * ```
  */
 export async function requireAuth(): Promise<AuthContext> {
-  const supabase = await createServerClient();
+  const cookieStore = await cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            );
+          } catch {
+            // Safe to ignore in Server Components
+          }
+        },
+      },
+    }
+  );
+
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
+
+  console.log('requireAuth user:', user?.id ?? 'NO USER');
 
   if (error || !user) {
     const apiError: APIError = {

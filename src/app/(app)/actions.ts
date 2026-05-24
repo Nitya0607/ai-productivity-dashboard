@@ -163,7 +163,7 @@ export async function updateProfileAction(name: string) {
     const { error } = await supabase
       .from('profiles')
       .update({ display_name: name })
-      .eq('user_id', userId);
+      .eq('id', userId);
 
     if (error) throw error;
 
