@@ -1,26 +1,132 @@
+/* =============================================================================
+   globals.css
+   Design tokens and minimal reset for the AI Productivity Dashboard.
+   Tailwind v4 is configured here via @theme — there is no tailwind.config.ts.
+   ============================================================================= */
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   @theme — Extend Tailwind's default design system
+   All custom tokens are registered here and become first-class Tailwind
+   utilities (e.g. bg-brand, text-brand-foreground, font-sans, etc.)
+   --------------------------------------------------------------------------- */
+
+@theme {
+  /* --- Fonts --- */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", monospace;
+
+  /* --- Brand / Accent: Indigo-500 --- */
+  --color-brand:           #6366f1; /* indigo-500 */
+  --color-brand-hover:     #4f46e5; /* indigo-600 */
+  --color-brand-subtle:    #e0e7ff; /* indigo-100 */
+  --color-brand-foreground:#ffffff;
+
+  /* --- Semantic colours (light mode defaults) --- */
+  --color-success:         #059669; /* emerald-600 */
+  --color-success-subtle:  #d1fae5; /* emerald-100 */
+  --color-warning:         #d97706; /* amber-600 */
+  --color-warning-subtle:  #fef3c7; /* amber-100 */
+  --color-error:           #dc2626; /* red-600 */
+  --color-error-subtle:    #fee2e2; /* red-100 */
+
+  /* --- Slate surface tokens --- */
+  --color-surface:         #ffffff;
+  --color-surface-raised:  #f8fafc; /* slate-50 */
+  --color-surface-overlay: #f1f5f9; /* slate-100 */
+  --color-border:          #e2e8f0; /* slate-200 */
+  --color-border-strong:   #cbd5e1; /* slate-300 */
+
+  /* --- Slate text tokens --- */
+  --color-foreground:      #0f172a; /* slate-900 */
+  --color-foreground-muted:#475569; /* slate-600 */
+  --color-foreground-subtle:#94a3b8; /* slate-400 */
+
+  /* --- Priority badge colours (mapped to slate/brand/semantic) --- */
+  --color-priority-low:    #94a3b8; /* slate-400 */
+  --color-priority-medium: #6366f1; /* indigo-500 */
+  --color-priority-high:   #d97706; /* amber-600 */
+  --color-priority-urgent: #dc2626; /* red-600 */
+
+  /* --- Radii --- */
+  --radius-sm:  0.25rem;  /* 4px */
+  --radius-md:  0.375rem; /* 6px */
+  --radius-lg:  0.5rem;   /* 8px */
+  --radius-xl:  0.75rem;  /* 12px */
+  --radius-2xl: 1rem;     /* 16px */
+
+  /* --- Shadows (minimal, no decorative blur) --- */
+  --shadow-sm:  0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md:  0 1px 3px 0 rgb(0 0 0 / 0.10), 0 1px 2px -1px rgb(0 0 0 / 0.10);
+  --shadow-lg:  0 4px 6px -1px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.10);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ---------------------------------------------------------------------------
+   Dark mode overrides — swap surface and text tokens only.
+   Accent colours remain the same across modes.
+   --------------------------------------------------------------------------- */
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-surface:           #0f172a; /* slate-900 */
+    --color-surface-raised:    #1e293b; /* slate-800 */
+    --color-surface-overlay:   #334155; /* slate-700 */
+    --color-border:            #334155; /* slate-700 */
+    --color-border-strong:     #475569; /* slate-600 */
+
+    --color-foreground:        #f8fafc; /* slate-50 */
+    --color-foreground-muted:  #cbd5e1; /* slate-300 */
+    --color-foreground-subtle: #64748b; /* slate-500 */
+
+    --color-brand-subtle:      #1e1b4b; /* indigo-950 */
+    --color-success-subtle:    #022c22;
+    --color-warning-subtle:    #27200b;
+    --color-error-subtle:      #2d0b0b;
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Minimal Reset
+   Tailwind's Preflight already handles most resets. We only add project-
+   specific baseline rules here.
+   --------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+/* Ensure monospace elements use the Geist Mono variable */
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Focus ring — consistent across interactive elements */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Remove focus ring for mouse users */
+:focus:not(:focus-visible) {
+  outline: none;
 }
